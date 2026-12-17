@@ -1,0 +1,211 @@
+# Medium 深入彙整筆記庫
+
+> 來源：Gmail Medium Daily Digest，每日 07:30 精選 service 開發、系統設計與面試、AI 文章並譯為繁體中文。
+> 本文件收錄你點按「深入彙整」後產出的詳細中文彙整，以及跨文章的串連筆記，方便日後複習與面試準備時快速查找。
+
+## 索引
+
+### 2026-12-17 digest（9 篇入選）
+
+**Service 開發**
+- [x] Transactional 靜默失效 — 會員限定，作者曾公開分享閱讀連結（連結未收錄於公開版） — 已完成深入彙整，見下方筆記 04
+- [x] 六角形架構三階段 — 免費 — 已完成深入彙整，見下方筆記 03
+- [ ] Java 28 新變化 — 會員限定，作者曾公開分享閱讀連結（連結未收錄於公開版） — 未完成深入彙整
+- [ ] 10 個 Java 壞習慣 — 付費（會員限定） — 未完成深入彙整
+
+**系統設計與面試**
+- [ ] Java 面試追問題 — 付費（會員限定） — 未完成深入彙整
+
+**AI**
+- [ ] Coding harness 實測 — 付費（會員限定） — 未完成深入彙整
+- [ ] 前 1% 用 Claude 的方法 — 付費（會員限定） — 未完成深入彙整
+- [ ] Claude 架構師認證考試 — 會員限定，作者曾公開分享閱讀連結（連結未收錄於公開版） — 未完成深入彙整
+- [ ] Senior 開發者從哪來 — 付費（會員限定） — 未完成深入彙整
+
+### 2026-12-16 digest（9 篇入選）
+
+**Service 開發**
+- [x] 分頁方法選擇（Offset / Keyset / Cursor）— 會員限定，作者曾公開分享閱讀連結（連結未收錄於公開版） — 已完成深入彙整，見下方筆記 01
+- [ ] 7 種快取模式 — 付費（會員限定）
+- [ ] Container Apps vs App Service — 僅讀到預覽，付費狀態未明示
+- [ ] 平台工程 — 僅讀到預覽，付費狀態未明示
+
+**系統設計與面試**
+- [x] Staff 系統設計面試 — 免費，全文可讀 — 已完成深入彙整，見下方筆記 02
+- [ ] 進階 Java 面試題 — 僅讀到預覽，付費狀態未明示
+
+**AI**
+- [ ] Freehand harness vs MCP — 會員限定，作者曾公開分享閱讀連結（連結未收錄於公開版）
+- [ ] 16 個 AI 工程概念 — 會員限定，作者曾公開分享閱讀連結（連結未收錄於公開版）
+- [ ] Amazon AI;DR 文件文化 — 僅讀到預覽，付費狀態未明示
+
+---
+
+## 跨文章串連：今天三篇後端文其實是同一道面試題
+
+把今天入選的三篇放在一起看，會拼出一條很完整的「列表＋付款 API」答題主線：
+
+1. **分頁方法選擇** 回答「列表怎麼取才不會慢、也不會重複或漏列」：先看存取模式與資料穩定性，再談效能；公開 API 用不透明 cursor，必須保留頁碼的大表用 deferred join，並主動處理 total count 的成本。
+2. **7 種快取模式** 回答「取到的資料怎麼加速、又不失真」：加 cache 很容易，難的是 miss 時誰載入、寫入時更新順序、熱門 key 過期時如何避免雪崩——這正好接在分頁的「總數常是瓶頸」後面，計數與熱門列表都可以用快取、近似估算或封頂顯示來解。
+3. **Staff 系統設計面試** 回答「寫入失敗一半時怎麼辦」：付款成功但記錄前崩潰、資料庫 commit 成功但事件發布失敗，都要用 idempotency key、UNKNOWN 狀態對帳、transactional outbox 與資料庫 unique constraint 來收斂；擴縮時還要算下游 connection budget。
+
+面試時把這三段串起來講——讀路徑（分頁＋快取）→ 寫路徑（冪等＋outbox）→ 擴縮保護（連線預算＋backpressure）——會比單背名詞更能展現 Staff 等級的跨邊界思考。（進度：分頁與 Staff 兩段已完成深入彙整，見筆記 01、02；快取段待補。）
+
+### 2026-12-17 補充：六角形架構接上交易與 outbox 兩條線
+
+- **六角形架構 × Transactional 靜默失效**：六角架構把交易視為技術細節，用 decorator 包在 inbound port 外層、核心不出現 `@Transactional`。這正好對應 Transactional 那篇的失效模式——self-invocation 繞過 proxy、async 換 thread 等問題，本質都是「交易邊界藏在框架魔法裡」；把邊界顯式放在 port 外層，邊界在哪裡、誰開啟交易都一目了然。
+- **六角形架構 × Staff 系統設計**：Stage 3 的 domain events 由 aggregate 收集、application service 在存檔後經 outbound port 發布；需要保證遞送時，同一條 event port 換成 outbox adapter，在同一交易寫入事件表再由 relay 至少一次遞送——這正是 Staff 筆記 02 的 transactional outbox，只是從架構結構上給了它一個固定的家。
+- 面試串法：談付款服務時，先用六角架構講「核心如何與付款供應商、資料庫解耦、交易邊界放哪」，再接 Staff 的 partial failure 處理（冪等、UNKNOWN 對帳、outbox），會比只談其中一邊更完整。
+- （2026-12-17 更新）Transactional 靜默失效已完成深入彙整（筆記 04）：它的錯誤四（交易內呼叫外部 API）與實務設計段的 outbox 五步，正是 Staff 筆記情境二的同一個解法；三篇連起來就是「邊界怎麼畫（六角）→ 邊界內會怎麼靜默失效（Transactional）→ 邊界外失敗怎麼收斂（Staff）」的完整付款服務答題鏈。四篇已串成可練習的口述稿：`payment-api-staff-interview-script.md`（同目錄），含 90 秒版、5 分鐘版、追問地雷表與 rehearsal 流程；使用者於 2026-12-17 表示先自行找時間練習。
+
+---
+
+## 筆記 01：分頁方法選擇（2026-12-16 深入彙整）
+
+原文：Offset, Keyset, or Cursor? How to Choose a Pagination Method（Alina Kovtun，16 分鐘）
+付費狀態：會員限定，作者曾公開分享閱讀連結（連結未收錄於公開版）；已讀完整篇。
+連結：https://medium.com/@akovtun/offset-keyset-or-cursor-how-to-choose-a-pagination-method-bdb68b7932e1
+
+### 一句話結論
+先問讀者需不需要跳頁、翻頁期間資料會不會變動，再選方法；不要先看效能評測。
+
+### 三種方法的取捨
+- **Offset**：跳過 N 列取 M 列，唯一能給真實頁碼與任意跳頁，適合後台表格、靜態報表、可分享深連結。代價是深頁成本線性成長，且資料變動時會跳列或重複——正確性比效能更早出問題。
+- **Keyset**：記住本頁最後一列的排序鍵，下一頁篩「嚴格排在該鍵之後」的列。每頁成本大致恆定、資料變動時穩定；代價是不能跳頁、不自然支援總頁數，且排序必須是全序。
+- **Cursor**：把 keyset 位置編碼成不透明權杖的 API 契約（如 GraphQL edges + pageInfo）。適合公開與跨服務 API；陷阱是把 offset 包進 base64 並不算 cursor，解碼後仍是跳過 N 列。
+
+### 必記地雷
+- **Tiebreaker**：排序欄非唯一時必須附加主鍵形成複合鍵，ORDER BY 的每一欄都要出現在篩選條件中；這是最常見、且表面看似能運作的 keyset 錯誤。
+- **Total count**：「共 N 頁」的精確計數在大表上常比取頁查詢更貴；優先用快取、近似估算、封頂顯示，或改用「多取一筆判斷是否有下一頁」。
+- **Deferred join**：必須保留頁碼的大表，先在覆蓋索引上分頁只取主鍵，再回表取完整列；能降成本，但不修正資料變動時的跳列問題。
+- **批次匯出**：不要用 offset 遍歷大表，會靜默重複或遺漏；改用 keyset 遍歷、快照或冪等寫入。
+
+### Page Contract 四問（決策順序）
+1. Access：需要跳到任意頁，還是只做上一頁／下一頁？
+2. Stability：兩次載入之間，列會不會新增、刪除或重排？
+3. Order：有沒有唯一且穩定的排序鍵？沒有就加主鍵 tiebreaker。
+4. Scale：表格多大、頁面多深？決定用一般 offset、deferred join，還是 keyset／cursor。
+
+### 面試答題句型
+「我會先確認存取模式與資料穩定性：如果需要頁碼跳頁且資料是靜態快照，用 offset；如果是即時變動的資訊流，用 keyset 並加主鍵 tiebreaker，對外 API 再包成不透明 cursor；同時我會避免精確 total count，改用 hasNextPage 或近似計數，並確認有與排序一致的複合索引。」
+
+---
+
+## 筆記 02：Staff 系統設計面試（2026-12-16 深入彙整）
+
+原文：Staff Engineer System Design Interview Prep: The Questions That Cost Candidates Offers（ProdRescue，12 分鐘）
+付費狀態：免費，已讀完整篇（後半段多為作者的付費教材目錄，核心內容在前半段）。
+連結：https://medium.com/@prodrescue_saas/staff-engineer-system-design-interview-prep-the-questions-that-cost-candidates-offers-8e05a52501a4
+
+### 一句話結論
+Staff 面試考的不是架構圖，而是 partial failure：兩個系統對「操作是否成功」意見不一致時，你能不能逐步講清 commit、網路呼叫與重試的順序，並用冪等、對帳與權威狀態把系統收斂回正確。
+
+### 題目與先行原則
+題目：每秒 5 萬筆、多區域、多家付款供應商、維護權威財務帳本的付款平台。選基礎設施前先定 business invariants：每筆邏輯付款有穩定身分、timeout 不得產生第二筆扣款、已確認的財務操作必須反映在權威帳本、不確定結果在對帳完成前必須保持可見。
+
+### 六個失敗情境與解法
+1. **供應商已扣款但回應遺失**：先建立 durable payment operation 再呼叫供應商，重試共用同一把 idempotency key；timeout 進入 UNKNOWN 狀態，由 reconciliation worker 用原始 operation identity 向供應商查詢確認，不新建扣款。若供應商不支援冪等鍵或查詢，誠實承認無法保證 exactly-once，改以限制不安全重試、保存證據與人工對帳流程處理——這比宣稱 Kafka 或 Redis 能消除重複更顯成熟。
+2. **資料庫 commit 成功但 Kafka 發布失敗**：資料庫交易與訊息發布不是原子操作；用 transactional outbox 在同一交易寫入付款狀態與 outbox 事件，再由 publisher 遞送。Publisher 可能重複發布，所以 consumer 必須冪等——outbox 不保證 exactly-once 遞送。
+3. **兩個 worker 處理同一事件**：先檢查再寫入在併發下會雙雙通過；去重必須由權威狀態儲存強制，用資料庫 unique constraint（如 UNIQUE(payment_id, entry_type)），記憶體檢查或 Redis flag 都不夠。
+4. **Replica 升主後近期付款消失**：非同步複寫不保證已回覆的 commit 已抵達 standby；要區分本地耐久與複寫耐久，依業務 RPO 決定是否用同步複寫，並說明同步 standby 失效時的可用性取捨與不確定付款的對帳程序。沒有 universally correct 的複寫模式。
+5. **區域分割造成衝突狀態**：兩個區域同時處理同一筆付款可能重複扣款；設計權威 ownership（依付款身分路由到單一區域或用協調機制阻止獨立執行），並講清 owner 區域不可用時怎麼辦——對某些金融操作，暫時拒絕或延後比允許衝突執行更安全，這是必須明說的業務取捨。
+6. **水平擴縮壓垮資料庫**：每個 replica 開 30 條連線、擴到 20 個就是 600 條，連線過多放大鎖競爭與排程負擔。要算下游 connection budget、用 bounded concurrency、讓擴縮訊號反映下游飽和度，並談 admission control 與 backpressure。
+
+### Staff 與 Senior 的差別
+Senior 能設計服務、講清交易邊界與失敗情境；Staff 要跨服務與組織邊界負責：定義權威財務狀態、協調團隊間的事件合約、建立營運復原程序、規劃無停機遷移（分階段 schema 變更、新舊 consumer 相容、切換期對帳、明確 rollback 條件），並用 failure injection、負載測試與營運指標驗證設計。作者的總結：差別在於「畫出一個系統」與「為它的行為負責」。
+
+### 面試答題要點
+- 不要用模糊的 eventual consistency 或 exactly-once 承諾帶過；逐步走 commit、呼叫與重試的順序。
+- 每個解法都要講清它「不保證」什麼：outbox 不保證 exactly-once、非同步複寫不保證零遺失、供應商無冪等支援時無法保證不重複扣款。
+- 準備清單（作者 FAQ）：一致性模型、交易隔離、冪等、訊息保證、資料庫複寫、容量規劃、技術領導。
+- 經驗豐富者落選的常見原因：面試官引入 partial failure 或衝突需求時，無法在時間壓力下清楚說明架構決策。
+
+### 面試答題句型
+「我會先定不變量：每筆付款有穩定身分、timeout 不產生第二筆扣款、不確定結果保持可見直到對帳完成。呼叫供應商前先落 durable operation 並用同一把 idempotency key 重試；狀態與事件用 outbox 在同一交易寫入，consumer 以資料庫 unique constraint 冪等處理；複寫模式依 RPO 取捨，區域層級以 ownership 避免雙寫衝突，擴縮時先算下游連線預算並加 backpressure。」
+
+---
+
+## 筆記 03：六角形架構三階段（2026-12-17 深入彙整）
+
+原文：Hexagonal Architecture Is Easier Than You Think（David Beisert，9 分鐘）
+付費狀態：免費，已讀完整篇。作者附三個可執行範例專案（example-pure、example-clean、example-ddd），用同一個訂單服務、同一組 HTTP API 實作三個階段，可直接 diff 看每個概念的成本與收益；程式碼在 GitHub：https://github.com/beisdog/hexagonal-workshop
+連結：https://medium.com/@beisdog_19661/hexagonal-architecture-is-easier-than-you-think-18f67dfc5f44
+
+### 一句話結論
+六角形架構本身很小：一句話就是「依賴指向內部」。大家覺得它龐大，是因為把 Clean Architecture 與 DDD 的東西全算在它頭上；正確做法是先只做第一階段（ports & adapters），另外兩個階段是有痛點才付的擴充。
+
+### 文章在解決什麼問題
+典型的分層 OrderService 看似不差（回傳 DTO、entity 不外漏），但有四個結構性問題：業務規則夾在 Stripe 呼叫與 Kafka 呼叫之間；JPA entity 同時是資料庫 schema 與領域模型，改 schema 就是改領域；業務規則裡出現 HTTP status code（batch job 根本沒有 HTTP）；測一條規則要起 Spring context 並 mock 三個 client。四個問題同一個根源：核心知道外面的世界。
+
+### 重點拆解
+
+**Stage 1：Ports & Adapters（純六角，作者建議先停在這裡）**
+- 核心定義兩種介面：driving/inbound port 描述「能對系統做什麼」（如 OrderService.placeOrder）；driven/outbound port 描述「系統需要外面什麼」（如 PaymentPort.charge）。命名是檢驗標準：port 叫 PaymentPort 而不是 StripeClient，廠商名字出現在介面裡就是切錯了。
+- 核心實作是純 Java：沒有 @Service、沒有 @Transactional、沒有 Spring import。交易是技術細節，用 decorator（TransactionalOrderService）包在 inbound port 外層開啟，不進核心。
+- 對外 adapter：persistence adapter 用 Spring Data 實作 OrderRepository，並在領域物件與獨立的 JPA entity 之間做 mapping；payment port 有真實與 in-memory 兩種 adapter（Spring profile 切換），本機不用任何外部服務就能跑。
+- 回報在測試：核心用兩個手寫 fake（各約 30 行）測試，範例中 7 個核心測試約 10ms，完整 smoke test 近 2 秒。重點不是快，而是「變動率最高的業務邏輯拿到最快的回饋」，典型 @SpringBootTest 套件恰好相反。
+- 依賴規則要可執行：用 ArchUnit 測試斷言 application 套件不得依賴 Spring/JPA；沒有這道防線，架構會在幾個 sprint 內被「趕時間的捷徑 import」侵蝕。更硬的做法是把核心放進獨立 Maven/Gradle module，讓 compiler 直接擋下違規與循環依賴。
+
+**Stage 2：Use Cases 與 Commands（Clean Architecture 的加層）**
+- 每個 use case 一個 inbound port（PlaceOrderUseCase、CancelOrderUseCase…），參數改用 command 物件，command 在 compact constructor 自我驗證（僅語法層，業務規則仍在核心）並防禦性複製集合。
+- 何時值得：介面有 3 個方法時拆分是理論；到 20 個方法時每個呼叫端都被迫依賴全部，拆分才開始回本。Command 大約從 4 個參數起值得。
+- 代價：每個 use case 多兩個檔案；CRUD 為主的服務用這套是空轉。作者直言這一階段是六角架構背上「boilerplate 地獄」惡名的主因——多數人是在這裡放棄的，卻把帳算在整個 pattern 頭上。作者結論：多數專案可以省掉這一階段。
+
+**Stage 3：會自我防衛的領域模型（DDD 的加層）**
+- 前兩階段的領域物件只是 getter/setter 的資料容器，規則寫在 service 的檢查清單裡，繞過 service 建的訂單沒人檢查，總額還在兩處重複計算。
+- Aggregate 接管規則：Order.place() 是唯一建立入口、invariants 在建立時檢查、沒有 setter；Money、OrderId 等 value object 取代 BigDecimal、UUID，rounding 與幣別檢查只發生一次、參數不可能傳反。Application service 縮成純編排、不含業務 if——這本身就是一條好用的 code review 規則。
+- Domain events：aggregate 只收集事件不發布（發布需要依賴外面），application service 存檔後經 outbound port 發布；第二個 context（如出貨）用 @TransactionalEventListener(AFTER_COMMIT) 反應，第一個 context 完全不知情。需要保證遞送時，同一條 event port 換成 outbox adapter：同一交易寫入事件表，relay 至少一次遞送。
+- 作者建議從 DDD 先拿的是 event decoupling，因為它解決真實問題；其餘等痛點出現再付。
+
+**不可跳過的底線（作者經驗）**
+- 依賴規則 + ArchUnit 守門；所有「不想在測試裡跑的東西」（外部系統、時鐘、亂數）都要有 outbound port；persistence model 與 domain model 必須分開——把 JPA 註解貼到領域類別看似捷徑，但 JPA 會反過來支配你的模型（預設建構子、可變性、proxy、dirty checking 會存下沒人要求存的狀態），mapper 的成本要付。
+- 「這支 class 放哪」的三條判斷：依賴某種技術 → outbound port 後面的 adapter；外界呼叫進業務邏輯 → inbound port 後面；其餘看 import 清單，只有 java.* 與自己的套件是核心，有框架 import 就是 adapter。
+- 兩個實務捷徑：核心先用單一大型 module，不要一開始就一個 domain 一個 module（邊界穩定後再拆）；inbound port 介面可以省略、讓 adapter 直接參照 service 類別，介面的價值是日後加第二個呼叫端或 decorator 時不用動 service，屬品味問題而非規則。
+
+### 面試或實務角度
+- 架構面試的答題骨架：「依賴指向內部」一句話定調，再用 PaymentPort vs StripeClient 的命名說明核心擁有介面；接著講交易邊界放 port 外層（decorator）、persistence model 與 domain model 分離、ArchUnit 或 module 守依賴規則。最後補一句階段觀：Clean Architecture 與 DDD 是擴充階段，各自回應一個具體痛點，沒有痛點就不付成本——這句話展現的是取捨判斷，而非背誦 pattern 清單。
+- 可直接套用的場景：付款、通知、外部 API 整合多的服務，先做 Stage 1 就能讓核心邏輯脫離 Spring 快速測試；事件驅動的跨 context 反應（訂單成立→出貨）用 Stage 3 的 event decoupling + outbox。
+- 地雷：port 介面露出廠商名；把 @Transactional 寫進核心；JPA entity 當領域模型；沒有 ArchUnit/module 守門，架構幾週就被捷徑侵蝕；一開始就拆多 module 或全套 use case/command，成本先到、收益未到。
+- 與今天另一篇的串連：Transactional 靜默失效講的 self-invocation、async 等失效，本質是交易邊界藏在 proxy 魔法裡；六角架構把交易顯式放在 inbound port 外層，邊界在哪一目了然，兩篇一起看正好是「問題與結構解法」的配對。
+
+### 面試答題句型
+「我會讓依賴指向內部：核心定義自己的 port 介面，例如 PaymentPort 而不是 StripeClient，技術實作全部放在 adapter；交易用 decorator 包在 inbound port 外層，核心保持純 Java、不用 Spring 就能毫秒級測試；persistence model 與 domain model 分開，依賴規則用 ArchUnit 或獨立 module 守住。Clean Architecture 的 use case/command 與 DDD 的 aggregate 我會等痛點出現再加——前者在介面方法變多時回本，後者的 event decoupling 值得先拿，事件遞送要保證時就把同一條 event port 換成 outbox adapter。」
+
+---
+
+## 筆記 04：Transactional 靜默失效（2026-12-17 深入彙整）
+
+原文：Spring Boot @Transactional Mistakes: 8 Ways Your Transactions Silently Fail in Production（Gopi C K，14 分鐘，Javarevisited）
+付費狀態：會員限定，作者曾公開分享閱讀連結（連結未收錄於公開版）；已讀完整篇。
+連結：https://medium.com/@gopi_ck/spring-boot-transactional-mistakes-8-ways-your-transactions-silently-fail-in-production-e43623e5af35
+
+### 一句話結論
+@Transactional 保護的是一個交易邊界，不是一整個業務流程。Spring 預設只管理「經 proxy 攔截、綁在當前執行緒、由單一 transaction manager 管理的本機資料庫交易」；超出這條邊界的東西——外部 API、非同步工作、checked exception、併發競態——它都不保證，而且失敗時通常靜默地表現為資料不一致，而不是錯誤訊息。
+
+### 文章在解決什麼問題
+開場工單：顧客被扣款 ₹4,999，訂單卻不存在、庫存沒扣、稽核紀錄不見；service 方法明明有 @Transactional，團隊卻說不清為什麼。作者的診斷：這些失敗之所以「靜默」，是因為程式看起來正確、能編譯、一般測試也通過，只有在 production 的特定條件下（同類別內部呼叫、checked exception、外部服務逾時、兩人同時搶最後一件庫存）才爆發。錯誤的安全感來自把「加了註解」誤認成「整個流程被保護」。
+
+### 八個錯誤與修法
+
+1. **Self-invocation 繞過 proxy**：Spring 預設用 proxy-based AOP，只有外部呼叫經 proxy 進入 bean 時註解才生效；同類別內 this.saveOrder() 直接呼叫物件本身，註解形同不存在。症狀是流程中途失敗時先前寫入沒一起回滾。修法：交易方法移到另一個 bean 透過注入呼叫（跨越 proxy），或用 TransactionTemplate 明確劃定邊界；self-injection 也是讓呼叫經 proxy 的一種方式。原則：不要因為註解「寫在那裡」就假設它在運作。
+2. **以為所有例外都 rollback**：預設只回滾 unchecked exception（RuntimeException）與 Error；checked exception 預設 commit（Spring 認為它可能是可預期的業務結果）。症狀：save 後丟 checked Exception，訂單列卻被提交。修法：明確 @Transactional(rollbackFor = Exception.class) 或指定型別；Spring 6.2 起也可設全域 rollback policy。回滾規則要刻意決定，不要靠預設猜。
+3. **吞掉例外讓交易照常 commit**：try-catch 只 log 不再丟出，proxy 看到的是正常返回，照常 commit，Spring 無從得知失敗。修法：讓例外往外拋，或在 catch 中 setRollbackOnly()。隱晦變體：內層以 REQUIRED 加入同一交易並失敗會把交易標記 rollback-only，外層 catch 後想正常結束，commit 時會丟 UnexpectedRollbackException。原則：失敗必須離開方法或被明確標記，否則 Spring 當作成功。
+4. **在資料庫交易內呼叫外部 API**：本機交易回滾不了支付閘道等外部副作用；外部成功後本機 commit 失敗，外部動作不會撤銷；程序在外部扣款後、commit 前崩潰，狀態無從確定。而且等待外部回應期間交易一直開著，佔連線與鎖，慢閘道會拖垮連線池。修法：交易切短、只做資料庫工作，分三段——短交易建 PENDING 付款紀錄並 commit → 交易外呼叫閘道（帶 idempotency key）→ 短交易更新最終狀態；production 版還要有處理中狀態、逾時重試、對帳與補償（退款）。原則：資料庫交易只管資料庫，外部系統用冪等、狀態機與補償銜接。
+5. **誤解 propagation**：REQUIRED 加入既有交易、共用同一個 commit/rollback 命運；REQUIRES_NEW 掛起外層、另開獨立交易。症狀：稽核以 REQUIRES_NEW 寫入後主流程失敗，訂單回滾但稽核留下來——若以為同進退就會困惑。資源風險：外層掛起期間通常仍佔一條連線，內層又要一條，巢狀或高併發容易耗盡連線池甚至死結。修法：REQUIRES_NEW 只用在確實必須獨立存活的紀錄（如稽核本來就希望主交易失敗時也留下）；它不是「更強的 REQUIRED」，是另一個邊界加連線成本，要連同連線池大小一起設計。
+6. **以為 @Async 共用呼叫端交易**：命令式 Spring 的交易上下文綁執行緒，@Async 換了執行緒就不繼承交易（自己有註解也是另開新交易）。症狀：非同步通知查不到尚未 commit 的訂單，或交易 rollback 了通知卻已發出。修法：事件驅動——交易內 publishEvent，以 @TransactionalEventListener(AFTER_COMMIT) + @Async 在 commit 後處理；listener 要寫資料庫就給它自己的 @Transactional。提醒：記憶體內事件在 commit 後、listener 執行前程序崩潰就會遺失，可靠傳遞要靠 outbox。原則：執行緒邊界就是交易邊界。
+7. **把 readOnly 當成不會改資料的保證**：readOnly 只是 hint，效果取決於資料庫、driver 與 provider（Hibernate 可能關 dirty checking、改手動 flush、路由 replica），不強制禁止寫入；直接 save、native SQL、明確 flush 仍可能寫入。反過來，在 read-only 交易改 managed entity 可能因不 flush 而「改了沒存」。它也不保證多次查詢的 snapshot 一致性，那取決於 isolation level。修法：readOnly 只用於純讀取（最好回 DTO）；當作最佳化與意圖宣告，不是完整性保證；要一致 snapshot 就刻意選 isolation level。
+8. **以為 @Transactional 防併發問題**：交易給原子性，但預設 isolation（多為 READ_COMMITTED）不讓「讀取—檢查—寫回」自動安全。症狀：庫存剩 1，兩人同時讀到 stock=1、都通過檢查、都扣減 → 超賣（lost update）；錢包餘額、座位預約同理。修法三選一刻意用：悲觀鎖 @Lock(PESSIMISTIC_WRITE)（SELECT ... FOR UPDATE）；原子條件更新（UPDATE ... SET stock = stock - 1 WHERE stock > 0，檢查受影響列數，作者認為庫存預留情境常是最簡單快速的）；樂觀鎖 @Version，衝突時由程式決定重試或回報。原則：原子性不等於併發正確性。
+
+### 驗證與實務設計
+- **不要用猜的**：開 transaction interceptor TRACE log 觀察交易啟動與 commit，或用 TransactionSynchronizationManager.isActualTransactionActive() 驗證；最便宜有效的保障是整合測試——方法中途強制失敗，斷言資料確實回滾（只用 mock 的單元測試測不到 proxy 問題）。另可設 timeout 並刻意選 isolation level。
+- **Outbox 五步**（作者的實務設計範例）：短交易內建 PENDING 訂單並同寫 outbox 事件 → commit 讓兩者同生共死 → 獨立 publisher 送 broker、失敗可重試 → 下游在各自本機交易處理 → 消費者冪等，後段失敗用 saga／補償處理。外部處理全在原交易之外，不會有「commit 了但訊息遺失」的窗口。
+- **加註解前 Checklist 五組**：邊界（呼叫有經 proxy 嗎？同類別內呼叫？transaction manager 對嗎？）／Rollback 行為（checked exception？吞例外？rollback-only？）／Propagation 與執行（真需要 REQUIRES_NEW？非同步是否只在 commit 後跑？）／效能與併發（交易內呼叫外部 API？交易開太久？鎖策略？連線池配合？）／分散式可靠性（commit 後訊息會遺失嗎？需要 outbox？消費者冪等？部分失敗的復原計畫？）。
+
+### 面試或實務角度
+- 這篇是「Spring 交易機制」面試的標準題庫：proxy 為什麼讓 self-invocation 失效、checked exception 為什麼不回滾、REQUIRED 與 REQUIRES_NEW 的差別與連線成本、@Async 為什麼不繼承交易、readOnly 的真實語意、READ_COMMITTED 為什麼擋不住 lost update。面試官真正考的是「你知不知道邊界在哪」，而不是「你會不會加註解」。
+- 與筆記 03（六角形架構）的配對：六角架構把交易用 decorator 顯式放在 inbound port 外層，正是把這篇的隱形邊界變成可見邊界；self-invocation、吞例外這類失效，在「邊界顯式」的結構下更容易在 code review 被看見。
+- 與筆記 02（Staff 系統設計）的配對：錯誤四的「PENDING 紀錄 → 交易外呼叫（冪等鍵）→ 更新狀態」就是 Staff 筆記情境一的 durable operation + idempotency key；outbox 五步就是情境二。Staff 面試談 partial failure 時，這篇的八個錯誤是「本機交易層」的具體地雷清單。
+- 可直接套用：任何「先寫 DB 再呼叫外部服務」的流程，先套錯誤四的三段式；搶庫存/餘額/座位的場景，先決定悲觀鎖、條件更新、樂觀鎖三選一，不要指望交易本身。
+
+### 面試答題句型
+「@Transactional 保護的是一個本機交易邊界，不是整個業務流程。我會先確認呼叫真的經過 proxy、回滾規則涵蓋 checked exception、例外不被吞；外部 API 一律移出交易，改用 PENDING 紀錄加冪等鍵、交易外呼叫、再回寫狀態，事件用 outbox 保證不遺失；併發場景另外選悲觀鎖、原子條件更新或樂觀鎖，因為原子性不等於併發正確性；非同步工作只在 commit 後以 AFTER_COMMIT 事件觸發。」
