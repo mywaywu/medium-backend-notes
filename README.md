@@ -9,6 +9,7 @@
   - 筆記 02：Staff 系統設計面試（partial failure、冪等、outbox）
   - 筆記 03：六角形架構三階段
   - 筆記 04：Spring @Transactional 靜默失效
+  - 筆記 05：K8s 滲透測試 45 分鐘攻陷（三個洞檢查清單、捷徑債務）
 - [付款 API Staff 面試 — 5 分鐘口述稿](notes/payment-api-staff-interview-script.md) — 把四篇筆記串成的答題鏈：90 秒版、5 分鐘版、追問地雷表與 rehearsal 流程
 
 ## 待補

@@ -5,12 +5,48 @@
 
 ## 索引
 
+### 2026-12-19 digest（10 篇入選）
+
+**Service 開發**
+- [ ] Spring 棄用 OkHttp 後的選擇 — 付費（會員限定） — 未完成深入彙整
+- [ ] Spring Boot 查詢批次合併 — 付費（會員限定） — 未完成深入彙整
+- [x] K8s 滲透測試 45 分鐘攻陷 — 免費 — 已完成深入彙整，見下方筆記 05
+- [ ] 2027 DevOps 技能取捨 — 付費（會員限定） — 未完成深入彙整
+
+**系統設計與面試**
+- [ ] 7 種 SQL 查詢模式 — 會員限定，作者提供免費連結 — 未完成深入彙整
+- [ ] Spring Boot 擴展到百萬 RPS — 會員限定，作者提供免費連結 — 未完成深入彙整
+- [ ] Senior 架構決策方法 — 會員限定，作者提供免費連結 — 未完成深入彙整
+
+**AI**
+- [ ] 向 Senior 偷學的 AI Agent 技能 — 付費（會員限定） — 未完成深入彙整
+- [ ] Claude 提示習慣要改掉的 7 件 — 付費（會員限定） — 未完成深入彙整
+- [ ] 7 個 Claude 工作流 — 付費（會員限定） — 未完成深入彙整
+
+### 2026-12-18 digest（10 篇入選）
+
+**Service 開發**
+- [ ] Semantic Layer 是什麼 — 付費（會員限定） — 未完成深入彙整
+- [ ] SQL 修復救 API 效能 — 付費（會員限定） — 未完成深入彙整
+- [ ] 12 個 API 設計錯誤 — 付費（會員限定） — 未完成深入彙整
+- [ ] 單機撐 1 萬用戶 — 付費（會員限定） — 未完成深入彙整
+- [ ] 即時推播 8 種方案 — 付費（會員限定） — 未完成深入彙整
+
+**系統設計與面試**
+- [ ] API 設計面試準備 — 付費（會員限定） — 未完成深入彙整
+- [ ] 人人都是 Staff 工程師 — 付費（會員限定） — 未完成深入彙整
+
+**AI**
+- [ ] Jev 模型更快更便宜 — 付費（會員限定） — 未完成深入彙整
+- [ ] AI 寫程式時 Staff 做什麼 — 會員限定，作者提供免費連結 — 未完成深入彙整
+- [ ] 8 小時軟體工廠 — 付費（會員限定） — 未完成深入彙整
+
 ### 2026-12-17 digest（9 篇入選）
 
 **Service 開發**
-- [x] Transactional 靜默失效 — 會員限定，作者曾公開分享閱讀連結（連結未收錄於公開版） — 已完成深入彙整，見下方筆記 04
+- [x] Transactional 靜默失效 — 會員限定，作者提供免費連結 — 已完成深入彙整，見下方筆記 04
 - [x] 六角形架構三階段 — 免費 — 已完成深入彙整，見下方筆記 03
-- [ ] Java 28 新變化 — 會員限定，作者曾公開分享閱讀連結（連結未收錄於公開版） — 未完成深入彙整
+- [ ] Java 28 新變化 — 會員限定，作者提供免費連結 — 未完成深入彙整
 - [ ] 10 個 Java 壞習慣 — 付費（會員限定） — 未完成深入彙整
 
 **系統設計與面試**
@@ -19,13 +55,13 @@
 **AI**
 - [ ] Coding harness 實測 — 付費（會員限定） — 未完成深入彙整
 - [ ] 前 1% 用 Claude 的方法 — 付費（會員限定） — 未完成深入彙整
-- [ ] Claude 架構師認證考試 — 會員限定，作者曾公開分享閱讀連結（連結未收錄於公開版） — 未完成深入彙整
+- [ ] Claude 架構師認證考試 — 會員限定，作者提供免費連結 — 未完成深入彙整
 - [ ] Senior 開發者從哪來 — 付費（會員限定） — 未完成深入彙整
 
 ### 2026-12-16 digest（9 篇入選）
 
 **Service 開發**
-- [x] 分頁方法選擇（Offset / Keyset / Cursor）— 會員限定，作者曾公開分享閱讀連結（連結未收錄於公開版） — 已完成深入彙整，見下方筆記 01
+- [x] 分頁方法選擇（Offset / Keyset / Cursor）— 會員限定，作者提供免費連結 — 已完成深入彙整，見下方筆記 01
 - [ ] 7 種快取模式 — 付費（會員限定）
 - [ ] Container Apps vs App Service — 僅讀到預覽，付費狀態未明示
 - [ ] 平台工程 — 僅讀到預覽，付費狀態未明示
@@ -35,8 +71,8 @@
 - [ ] 進階 Java 面試題 — 僅讀到預覽，付費狀態未明示
 
 **AI**
-- [ ] Freehand harness vs MCP — 會員限定，作者曾公開分享閱讀連結（連結未收錄於公開版）
-- [ ] 16 個 AI 工程概念 — 會員限定，作者曾公開分享閱讀連結（連結未收錄於公開版）
+- [ ] Freehand harness vs MCP — 會員限定，作者提供免費連結
+- [ ] 16 個 AI 工程概念 — 會員限定，作者提供免費連結
 - [ ] Amazon AI;DR 文件文化 — 僅讀到預覽，付費狀態未明示
 
 ---
@@ -58,12 +94,18 @@
 - 面試串法：談付款服務時，先用六角架構講「核心如何與付款供應商、資料庫解耦、交易邊界放哪」，再接 Staff 的 partial failure 處理（冪等、UNKNOWN 對帳、outbox），會比只談其中一邊更完整。
 - （2026-12-17 更新）Transactional 靜默失效已完成深入彙整（筆記 04）：它的錯誤四（交易內呼叫外部 API）與實務設計段的 outbox 五步，正是 Staff 筆記情境二的同一個解法；三篇連起來就是「邊界怎麼畫（六角）→ 邊界內會怎麼靜默失效（Transactional）→ 邊界外失敗怎麼收斂（Staff）」的完整付款服務答題鏈。四篇已串成可練習的口述稿：`payment-api-staff-interview-script.md`（同目錄），含 90 秒版、5 分鐘版、追問地雷表與 rehearsal 流程；使用者於 2026-12-17 表示先自行找時間練習。
 
+### 2026-12-19 補充：K8s 捷徑債務接上 Staff 的跨邊界責任
+
+- **K8s 三個洞 × Staff 系統設計**：筆記 05 的三個洞（etcd 未保護、privileged container、過大權限 SA）全是「臨時例外沒登記 owner 與到期日」的產物，正是 Staff 筆記 02 所說的跨邊界責任在基礎設施層的版本——Staff 的價值不只是設計系統，而是讓系統在壓力下被改過之後仍維持不變量（權限最小化、例外有期限、政策被實際驗證過）。
+- **K8s 三個洞 × Transactional 靜默失效**：兩篇的失效形狀相同——看起來正確、平常沒事、特定條件下才爆發。Transactional 是「邊界藏在框架魔法裡」，K8s 是「例外藏在沒人回頭看的設定裡」；共同修法都是把隱形邊界變顯式：前者用 port 外層的 decorator，後者用 policy-as-code 在 admission 階段擋下。
+- 面試串法：談平台或基礎設施題時，先講捷徑債務的治理（例外登記 owner＋expiry、每季跑三項檢查、Gatekeeper／Kyverno 擋 privileged 與 cluster-admin 綁定），再接 Staff 的 partial failure 與不變量思考，會比只列 K8s 設定更像 Staff。
+
 ---
 
 ## 筆記 01：分頁方法選擇（2026-12-16 深入彙整）
 
 原文：Offset, Keyset, or Cursor? How to Choose a Pagination Method（Alina Kovtun，16 分鐘）
-付費狀態：會員限定，作者曾公開分享閱讀連結（連結未收錄於公開版）；已讀完整篇。
+付費狀態：會員限定，作者提供免費連結；已用免費連結讀完整篇。
 連結：https://medium.com/@akovtun/offset-keyset-or-cursor-how-to-choose-a-pagination-method-bdb68b7932e1
 
 ### 一句話結論
@@ -176,8 +218,9 @@ Senior 能設計服務、講清交易邊界與失敗情境；Staff 要跨服務�
 ## 筆記 04：Transactional 靜默失效（2026-12-17 深入彙整）
 
 原文：Spring Boot @Transactional Mistakes: 8 Ways Your Transactions Silently Fail in Production（Gopi C K，14 分鐘，Javarevisited）
-付費狀態：會員限定，作者曾公開分享閱讀連結（連結未收錄於公開版）；已讀完整篇。
+付費狀態：會員限定，作者提供免費連結；已用免費連結讀完整篇。
 連結：https://medium.com/@gopi_ck/spring-boot-transactional-mistakes-8-ways-your-transactions-silently-fail-in-production-e43623e5af35
+（作者曾公開分享閱讀連結，連結未收錄於公開版）
 
 ### 一句話結論
 @Transactional 保護的是一個交易邊界，不是一整個業務流程。Spring 預設只管理「經 proxy 攔截、綁在當前執行緒、由單一 transaction manager 管理的本機資料庫交易」；超出這條邊界的東西——外部 API、非同步工作、checked exception、併發競態——它都不保證，而且失敗時通常靜默地表現為資料不一致，而不是錯誤訊息。
@@ -209,3 +252,42 @@ Senior 能設計服務、講清交易邊界與失敗情境；Staff 要跨服務�
 
 ### 面試答題句型
 「@Transactional 保護的是一個本機交易邊界，不是整個業務流程。我會先確認呼叫真的經過 proxy、回滾規則涵蓋 checked exception、例外不被吞；外部 API 一律移出交易，改用 PENDING 紀錄加冪等鍵、交易外呼叫、再回寫狀態，事件用 outbox 保證不遺失；併發場景另外選悲觀鎖、原子條件更新或樂觀鎖，因為原子性不等於併發正確性；非同步工作只在 commit 後以 AFTER_COMMIT 事件觸發。」
+
+---
+
+## 筆記 05：K8s 滲透測試 45 分鐘攻陷（2026-12-19 深入彙整）
+
+原文：I Hired a Penetration Tester to Attack My Kubernetes Cluster. He Owned Everything in 45 Minutes.（F8010，3 分鐘）
+付費狀態：免費；已讀完整篇。
+連結：https://medium.com/@f8010/i-hired-a-penetration-tester-to-attack-my-kubernetes-cluster-he-owned-everything-in-45-minutes-be1b9544589b
+
+### 一句話結論
+滲透測試員不用零日漏洞，45 分鐘拿到 cluster admin——三個洞全是「壓力下做完、沒人回頭清」的舊決策。測試員說約 70% 的 K8s 環境有類似問題。問題不是工具，是捷徑債務：臨時例外沒有到期日、沒有負責人，就會變成永久後門。
+
+### 文章在解決什麼問題
+團隊自認 K8s 部署做得正確（namespaces、RBAC 都到位），客戶要求安全評估證明才簽約，於是請外部滲透測試員，原以為只會拿到小問題清單；45 分鐘後測試員來電說已取得 cluster admin。文章拆解三個洞的成因與修復，並給出管理層該問的問題與 72 小時修復順序。
+
+### 三個洞：檢查與修法
+
+1. **etcd 沒做傳輸層保護**：etcd 存著 cluster 的所有 secret 與狀態，讀到 etcd 等於讀到一切；原作者以為網路層控制夠了，結果不夠。檢查：etcd 是否啟用 client certificate 認證（`--client-cert-auth=true`）、2379 port 是否只綁內部介面；從非授權位置不帶憑證試連 `etcdctl --endpoints=<etcd:2379> get / --prefix` 應被拒絕；`kubectl get pods -n kube-system | grep etcd` 確認運行方式與憑證效期。修法：etcd 啟用 TLS + client cert auth；2379/2380 只允許 control plane 節點連入；managed K8s（EKS/GKE/AKS）確認供應商的 etcd 加密與存取設定。
+2. **privileged container 沒人移除**：某個 workload 為了修 volume mount 被加上 privileged，幾個月後還在，成為入侵入口。檢查（一行找出所有 privileged container）：
+```
+kubectl get pods -A -o json | jq -r '.items[] | select(any(.spec.containers[]; .securityContext.privileged==true)) | "\(.metadata.namespace)/\(.metadata.name)"'
+```
+順便掃 `hostNetwork: true`、`hostPID: true`、`capabilities.add` 含 `SYS_ADMIN` 的 workload。修法：移除 privileged，改用正確的 volume 權限或 `fsGroup`；真的需要高權限的（CNI、CSI、監控 agent）逐一寫明理由與負責人。
+3. **權限過大的 service account**：開發初期建的 SA 從未縮小權限，擁有 cluster-wide 讀寫；token 被拿走後橫向移動到所有 namespace。檢查：`kubectl get clusterrolebindings -o wide` 找綁到 `cluster-admin` 的 SA（system 元件除外）；`kubectl auth can-i --list --as=system:serviceaccount:<ns>:<sa>` 逐一盤點可疑 SA 的實際權限；找長期未用、建立者已離職的 SA 與其 token secret。修法：SA 權限縮到 namespace 內最小必要 Role；移除舊 token、輪替憑證；新 SA 一律走申請流程而非手建。
+
+### 72 小時修復順序（照原文）
+1. 輪替所有可能外洩的憑證與 token
+2. 縮小 SA 權限（先斷橫向移動）
+3. 移除不必要的 elevated access，保留的寫明理由
+4. 修 etcd 暴露
+
+### 面試或實務角度
+- 這篇真正考的不是 K8s 設定，而是「捷徑債務」治理。Staff 等級的答法：例外要登記 owner 與 expiry、權限定期 review（例如每季跑一次上面三項檢查）、用 policy-as-code（OPA Gatekeeper／Kyverno）在 admission 階段直接擋 privileged 與 cluster-admin 綁定，讓同樣的洞無法再被建出來。
+- 與筆記 02（Staff 系統設計）的配對：Staff 的跨邊界責任在基礎設施層就是「系統在壓力下被改過之後仍維持不變量」——權限最小化、例外有期限、政策被實際驗證過。
+- 與筆記 04（Transactional 靜默失效）的配對：失效形狀相同——看起來正確、平常沒事、特定條件下才爆發；共同修法是把隱形邊界變顯式（policy-as-code 對應 port 外層的顯式交易邊界）。
+- 原文那句話值得記：「A policy that has never been tested is not a security posture. It is a document.」管理層該問的四個問題：SA 權限上次 review 是何時？哪些 workload 有 elevated host access、誰批准、為何還在？cluster 內部資料儲存是傳輸層保護還是只靠防火牆假設？有人真的試過攻進來嗎？
+
+### 面試答題句型
+「K8s 安全事故多半不是零日漏洞，是捷徑債務：趕上線時開的例外沒有 owner 與到期日，就變成永久後門。我會先跑三項檢查——etcd 是否有 TLS 與 client cert auth、找出所有 privileged container、盤點綁 cluster-admin 的 service account；修復順序是先輪替憑證、縮小 SA 權限斷橫向移動、移除不必要的 elevated access、最後修 etcd 暴露。長期治理上，例外一律登記負責人與期限，每季複查，並用 Gatekeeper 或 Kyverno 在 admission 階段擋下 privileged 與過大權限綁定，讓洞無法被重新建出來。」
