@@ -14,7 +14,7 @@
 - [ ] 2027 DevOps 技能取捨 — 付費（會員限定） — 未完成深入彙整
 
 **系統設計與面試**
-- [ ] 7 種 SQL 查詢模式 — 會員限定，作者提供免費連結 — 未完成深入彙整
+- [x] 7 種 SQL 查詢模式 — 會員限定，作者提供免費連結 — 已完成深入彙整，見下方筆記 06
 - [ ] Spring Boot 擴展到百萬 RPS — 會員限定，作者提供免費連結 — 未完成深入彙整
 - [ ] Senior 架構決策方法 — 會員限定，作者提供免費連結 — 未完成深入彙整
 
@@ -99,6 +99,12 @@
 - **K8s 三個洞 × Staff 系統設計**：筆記 05 的三個洞（etcd 未保護、privileged container、過大權限 SA）全是「臨時例外沒登記 owner 與到期日」的產物，正是 Staff 筆記 02 所說的跨邊界責任在基礎設施層的版本——Staff 的價值不只是設計系統，而是讓系統在壓力下被改過之後仍維持不變量（權限最小化、例外有期限、政策被實際驗證過）。
 - **K8s 三個洞 × Transactional 靜默失效**：兩篇的失效形狀相同——看起來正確、平常沒事、特定條件下才爆發。Transactional 是「邊界藏在框架魔法裡」，K8s 是「例外藏在沒人回頭看的設定裡」；共同修法都是把隱形邊界變顯式：前者用 port 外層的 decorator，後者用 policy-as-code 在 admission 階段擋下。
 - 面試串法：談平台或基礎設施題時，先講捷徑債務的治理（例外登記 owner＋expiry、每季跑三項檢查、Gatekeeper／Kyverno 擋 privileged 與 cluster-admin 綁定），再接 Staff 的 partial failure 與不變量思考，會比只列 K8s 設定更像 Staff。
+
+### 2026-12-19 補充：SQL 七種形狀接上分頁與交易兩條線
+
+- **SQL 模式 2 × 分頁方法選擇（筆記 01）**：模式 2 的 LIMIT + OFFSET 正是分頁筆記的主角——OFFSET 在大表上線性變慢、資料變動時會漏列重複。兩篇合看就是完整答法：小表或後台工具用 OFFSET 無妨；公開 API 或大表改 keyset/cursor，並用模式 1 的 WHERE 條件（排序鍵 + 主鍵 tiebreaker）寫出 seek 條件。
+- **SQL 模式 1、5 × Transactional 靜默失效（筆記 04）**：筆記 04 的「原子條件更新」（UPDATE ... WHERE stock > 0 再檢查受影響列數）就是模式 1 的 WHERE 形狀用在寫入端；模式 5 的 NOT EXISTS 找「不存在配對的列」，正是冪等檢查與對帳查詢的形狀（找「有付款紀錄但沒訂單」的列）。NOT IN 遇 NULL 靜默回零列的陷阱，與筆記 04 的靜默失效同族：不報錯、結果悄悄錯。
+- **SQL 模式 3、6 × Staff 系統設計（筆記 02）**：對帳與報表是 Staff 情境的收斂手段——模式 3 的 GROUP BY + HAVING 做彙總對帳（各狀態金額總和是否平衡），模式 6 的視窗函數做「每組前 N 名／累計」而保留明細。面試談對帳時，能講出用哪種形狀寫對帳查詢，比只說「跑個 job 對帳」更具體。
 
 ---
 
@@ -291,3 +297,47 @@ kubectl get pods -A -o json | jq -r '.items[] | select(any(.spec.containers[]; .
 
 ### 面試答題句型
 「K8s 安全事故多半不是零日漏洞，是捷徑債務：趕上線時開的例外沒有 owner 與到期日，就變成永久後門。我會先跑三項檢查——etcd 是否有 TLS 與 client cert auth、找出所有 privileged container、盤點綁 cluster-admin 的 service account；修復順序是先輪替憑證、縮小 SA 權限斷橫向移動、移除不必要的 elevated access、最後修 etcd 暴露。長期治理上，例外一律登記負責人與期限，每季複查，並用 Gatekeeper 或 Kyverno 在 admission 階段擋下 privileged 與過大權限綁定，讓洞無法被重新建出來。」
+
+---
+
+## 筆記 06：7 種 SQL 查詢模式（2026-12-19 深入彙整）
+
+原文：You Only Need To Learn These 7 SQL Queries to Solve Any Problem（Saquib Aftab，6 分鐘，Javarevisited）
+付費狀態：會員限定，作者提供免費連結；已用免費連結讀完整篇。
+連結：https://medium.com/@saquibdev/you-only-need-to-learn-these-7-sql-queries-to-solve-any-problem-717909a3f9c2
+（作者曾公開分享閱讀連結，連結未收錄於公開版）
+
+### 一句話結論
+多數人卡住不是忘了 SQL 語法，而是沒看出「問題的形狀」；多數 SQL 問題重複同樣七種形狀，認出形狀後查詢幾乎自己寫出來。範例用標準 SQL，PostgreSQL、MySQL 8+、SQL Server 通用。
+
+### 文章在解決什麼問題
+讀者明明懂 SELECT 與 JOIN，真實需求（支援工單、報表、資料撈取）一來腦袋仍空白。作者把日常工作週會遇到的查詢歸納成七種模式，每種給一個情境、範例 SQL 與地雷；結尾沒有額外的決策框架，辨認線索分散在各節開頭的情境描述裡（下方「形狀辨認表」是我依各節線索整理，非作者明文框架）。
+
+### 七種模式與地雷
+
+1. **WHERE 篩選資料列**：寫得最多的查詢，從數百萬列挑出需要的列（範例：過去一週、金額逾 50 美元的失敗付款）。運算子：AND 縮小、OR 放寬、IN 取代多個 OR、BETWEEN 含兩端區間、LIKE 用 % 比對文字。地雷：用等號比 NULL 永遠不命中（NULL 是「未知」不是值），必須用 IS NULL。效能：在 status、created_at 上建索引讓 DB 跳過不相關的列。
+2. **ORDER BY + LIMIT 排序取筆數**：先排序再切筆數，DESC 讓最新或最高排前面；OFFSET 做分頁（LIMIT 20 OFFSET 40 = 第 3 頁）。Spring Boot 的 Pageable 底層就是這組計算。取捨見筆記 01：OFFSET 大表線性變慢且會漏列重複，公開 API 改 keyset/cursor。
+3. **GROUP BY 彙總**：報表要的是依類別的總和、計數、平均，不是原始列。WHERE 與 HAVING 的分工：WHERE 篩個別列（分組前執行，篩原始欄位如 status），HAVING 篩分組後結果（篩彙總值如總營收 > 10,000）。判斷原則一句話：篩欄位用 WHERE，篩彙總用 HAVING。
+4. **JOIN 合併多表**：INNER JOIN 只留兩表都有配對的列；LEFT JOIN 保留左表每一列。地雷：範例用 LEFT JOIN 列員工與部門，換成 INNER JOIN 會讓未指派部門的員工悄悄消失——許多報表出錯就是這樣。RIGHT JOIN 可用交換表順序改寫成 LEFT JOIN，實務很少需要。
+5. **子查詢**：先算出一個答案再問真正的問題（範例：高於平均金額的訂單；從未下單的顧客）。找「不存在配對」的列用 NOT EXISTS；作者的教訓：NOT IN 的子查詢結果只要出現一個 NULL，整個查詢靜默回零列，追查很久才發現——NOT EXISTS 沒有這個問題，是更安全的選擇。
+6. **視窗函數**：要排名或累計但保留每一列，不摺疊。PARTITION BY 像 GROUP BY 分組但不摺疊；ROW_NUMBER 同分也給唯一編號，RANK 同分同號之後跳號，SUM() OVER 做逐列累計。「每組前 N 名」的寫法：先排名包成衍生表，再篩排名 ≤ N。效能：視窗函數在 DB 內執行，通常勝過把列拉回應用程式迴圈處理。
+7. **CTE（WITH）**：多步驟查詢用 CTE 逐步命名，最終查詢讀起來像直白指令（範例：各國總消費 → 排名 → 取前三）。CTE 只存在於該查詢、不污染 schema，且可被後續多次引用，巢狀子查詢做不到這麼乾淨。
+
+### 形狀辨認表（依各節線索整理）
+- 從大表挑符合條件的列 → 模式 1（WHERE）
+- 固定筆數、特定順序或分頁 → 模式 2（ORDER BY + LIMIT）
+- 依類別的總和／計數／平均 → 模式 3（GROUP BY + HAVING）
+- 欄位分散在多張表 → 模式 4（JOIN，先想清楚沒配對的列要不要留）
+- 條件需要先算出一個值，或找「不存在配對」的列 → 模式 5（子查詢，優先 NOT EXISTS）
+- 排名或累計但保留明細 → 模式 6（視窗函數）
+- 步驟多到巢狀子查詢難讀 → 模式 7（CTE）
+
+### 面試或實務角度
+- SQL 面試考的不是語法背誦，是「把業務問題翻成查詢形狀」：聽到「每組前三名」想到視窗函數、聽到「從未下單」想到 NOT EXISTS、聽到「總額超過門檻的組別」想到 HAVING。答題先講形狀再寫 SQL，會比直接默寫語法更穩。
+- 與筆記 01（分頁）的配對：模式 2 是 OFFSET 分頁的起點，筆記 01 是它的取捨終點——面試被追問「OFFSET 有什麼問題」時，用 keyset 的 seek 條件（模式 1 的 WHERE 形狀：排序鍵 + 主鍵 tiebreaker）回答。
+- 與筆記 04（Transactional）的配對：原子條件更新（UPDATE ... WHERE stock > 0）是模式 1 用在寫入端；NOT IN 遇 NULL 靜默回零列，與筆記 04 的靜默失效同族——不報錯、結果悄悄錯，防法都是「把隱含假設變顯式」。
+- 與筆記 02（Staff）的配對：對帳查詢就是模式 3（彙總平衡檢查）與模式 5（NOT EXISTS 找孤兒紀錄）的組合；談 partial failure 收斂時能講出對帳查詢的形狀，會比只說「跑 job 對帳」更具體。
+- 地雷清單：NULL 只能用 IS NULL 比；NOT IN 子查詢含 NULL 會靜默回零列；INNER JOIN 會讓沒配對的列悄悄消失；WHERE/HAVING 用錯邊（篩彙總卻寫 WHERE）會直接報錯或算錯。
+
+### 面試答題句型
+「我寫 SQL 前先認形狀：挑列用 WHERE（NULL 用 IS NULL、篩選欄位建索引）；排序取筆數用 ORDER BY + LIMIT，分頁在大表改 keyset 避免 OFFSET 的線性成本與漏列；彙總用 GROUP BY，篩原始欄位放 WHERE、篩彙總結果放 HAVING；多表合併先決定沒配對的列要不要保留，決定 INNER 還是 LEFT JOIN；找不存在配對的列用 NOT EXISTS 而非 NOT IN，因為後者遇 NULL 會靜默回零列；排名保留明細用視窗函數；多步驟用 CTE 逐步命名。形狀對了，查詢就自己寫出來了。」
