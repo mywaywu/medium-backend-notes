@@ -11,6 +11,7 @@
   - 筆記 04：Spring @Transactional 靜默失效
   - 筆記 05：K8s 滲透測試 45 分鐘攻陷（三個洞檢查清單、捷徑債務）
   - 筆記 06：7 種 SQL 查詢模式（問題的形狀、NULL 與 NOT IN 地雷）
+  - 筆記 07：Senior 架構決策方法（先定義問題、可逆性與影響範圍）
 - [付款 API Staff 面試 — 5 分鐘口述稿](notes/payment-api-staff-interview-script.md) — 把四篇筆記串成的答題鏈：90 秒版、5 分鐘版、追問地雷表與 rehearsal 流程
 
 ## 待補
