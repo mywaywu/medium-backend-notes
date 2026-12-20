@@ -198,6 +198,13 @@
 - **筆記 11 × 百萬／兩百萬 RPS（筆記 08、09）**：筆記 08 第 11 節警告 CPU 型 HPA、筆記 09 第 12 節的假性健康（CPU 25% 但 P99 15 秒），在筆記 11 被完整演出：HPA 對 CPU 擴容、瓶頸在 DB 等鎖。擴展題答到 HPA 時，用筆記 11 的事件當反例、筆記 09 的指標清單當正解。
 - **擴展題口述稿**：筆記 07–11＋連線預算工作紙已串成「擴展題 Staff 面試 — 5 分鐘口述稿」（一句話主線、90 秒精簡版、5 分鐘完整版、6 題追問地雷表、10 分鐘 rehearsal 流程），存於同目錄 `scaling-staff-interview-script.md`，與筆記 01–04 的付款 API 口述稿成姊妹篇。快取模式草稿尚未存入，口述稿第 3 段（快取漏斗）目前以筆記 09 的算術為主，草稿存入後補模式對照。
 
+### 2026-12-20 補充：資深的七個訊號（筆記 12，使用者提供）
+
+- **七個訊號 × Senior 決策方法（筆記 07）**：筆記 12 的第 2 點（blast radius）與第 3 點（把時間花在難撤銷的決策）幾乎是筆記 07 四問的兩個——可逆性與影響範圍；兩篇合看：筆記 07 給決策流程，筆記 12 給「reviewer 在 PR 裡先看什麼」。第 1 點「先看假設再談抽象」（plan ≠ entitlement 的隱藏等價）補上筆記 07 沒展開的一層：問題寫具體之前，先命名那些自然到沒人想到的假設。
+- **七個訊號 × Staff 系統設計（筆記 02）**：第 5 點（部分成功：訂單已存、已扣款、庫存 timeout）正是筆記 02 情境一的開場；第 4 點「真相歸誰所有」是筆記 02 權威帳本（authoritative ledger）的一般化——重複資料可管理，重複權威遠更難推理。
+- **七個訊號 × 六角形架構（筆記 03）**：第 6 點 anti-speculation（只有一家 provider 卻疊六層 Payment* 抽象）與筆記 03 Stage 2 的「boilerplate hell」同構：每個抽象都含一套「系統未來如何變化」的理論，理論沒命中，變更反而要穿過為不存在問題設計的結構。
+- **七個訊號 × AI 時代的 Staff（筆記 10）**：第 7 點 ownership（上線後誰承擔後果）與筆記 10 的 production 所有權同一件事；筆記 12 的七問清單（假設、擴散、逆轉、權威、部分成功、複雜度、ownership）可直接當 AI 生成 PR 的審查清單。
+
 ---
 
 ## 筆記 01：分頁方法選擇（2026-12-16 深入彙整）
@@ -668,3 +675,42 @@ Google 新程式碼已有 75% 由 AI 生成（Pichai 2026 年 4 月說法，前�
 
 ### 面試答題句型
 「HPA 擴容後吞吐反而下降，我先不加機器，先算兩筆帳：部署層級連線預算（replica 乘 pool 加上 workers 與預留，跟 DB 高效並發比），和 Little's Law（交易停留時間漲多少，在途並發就漲多少）。診斷上先看 pg_stat_activity 的 wait events 與 pg_blocking_pids 的阻擋鏈——CPU 低、延遲高通常是等鎖不是缺容量，調大 max_connections 只會讓更多交易搶鎖。根因常在交易邊界：交易內呼叫外部付款握著庫存列鎖，我改成短交易寫預留與穩定付款身分、交易外呼叫、模糊結果對帳；重試有界且冪等，工作進 DB 前先做 admission control。止血先凍結擴容、限流、評估阻擋交易能否安全終止，驗收看完成交易量與對帳狀態。永久修法是改擴展模型：全域連線預算有 owner、擴展訊號看業務完成量與 DB wait 而不是 CPU、readiness 分 liveness 與 business availability，並用系統層級負載與故障注入證明過載是受控降級而不是連鎖故障。」
+
+---
+
+## 筆記 12：資深的七個訊號（2026-12-20 深入彙整，使用者提供）
+
+原文：7 Things That Quietly Reveal Whether a Developer Is Actually Senior（CodeTune，9 分鐘，Skill Stuff）
+付費狀態：會員限定，作者提供免費連結（使用者提供的連結帶 sk token，已讀完整篇）。
+連結：https://medium.com/skillstuff/7-things-that-quietly-reveal-whether-a-developer-is-actually-senior-ca4882d3e0c3
+（作者曾公開分享閱讀連結，連結未收錄於公開版）
+來源：使用者於 2026-12-20 提供連結要求深入彙整（非每日 digest 入選）。
+
+### 一句話結論
+資深程度很少由年資、職稱、框架知識或寫程式速度決定；可靠的訊號是能在同一份別人也看得到的程式碼裡，看見更深的後果——隱藏假設、失敗路徑、可逆性、複雜度代價與長期 ownership。Senior 不是看更多程式碼，而是看見更多後果；最安靜的訊號，是看見藏在第一個解法後的第二個問題。
+
+### 文章在解決什麼問題
+開篇對照場景：一個 PR 會儲存訂單、向顧客收費、更新庫存，程式乾淨、測試通過；一位 reviewer 認為可 merge，另一位先問「付款成功但庫存呼叫 timeout 會怎樣？」程式沒變，差別在檢視系統的層次。作者用七個訊號拆解這種層次差異，最後誠實限定範圍：溝通、mentoring、domain knowledge、技術領導與組織影響力同樣重要，本文不是評判同事的認證測驗，七個訊號只描述 seniority 的一個面向——在 local implementation 之外推理後果的能力。
+
+### 七個訊號
+
+1. **先看假設，再談抽象**：`if (user.plan === "enterprise")` 啟用進階報表——多數人立刻想搬進 strategy 或 entitlement 抽象；資深者先問：為何 subscription plan 能決定 permission？六個月後可能有客製方案、不用 SSO 卻要報表、試用臨時存取、support 不分方案。原條件不是 permission model，只是產品簡單時的暫時商業巧合；真正的風險是 plan 與 entitlement 被默默等同。經驗者問「目前設計要保持正確，哪些事必須一直為真？」——最危險的假設自然到沒人想到要命名它。先圍繞未檢驗的假設建架構，假設擴散後修正成本更高。
+2. **以 blast radius 思考**：新增一種 customer status 看似改 enum＋endpoint＋測試；實際上 DB constraint、cache keys、background jobs、analytics、授權規則、frontend、reporting 都可能依賴舊集合。邊界的價值不在圖表優雅，而在讓原本擴散到 15 處的變更收斂到 3 處。好架構在寫下當天常顯平凡，價值在需求移動時「大部分系統不必跟著移動」才看得出來。
+3. **把時間花在難撤銷的決策**：重命名 private method 與發布 public API contract 都是設計決策，後果差異極大；換 logging library 一個下午可逆，選 partition key 影響多年。資深者評估 reversibility 而非僅 correctness：外部消費者依賴？資料以該形狀持久化？遷移時兩版本能否共存？rollback 現實嗎？假設錯誤怎麼辦？這不是 analysis paralysis，而是依犯錯成本分配注意力；孤立、便宜可替換的決策簡單實作即可——seniority 不是拖慢所有決策，而是辨認哪些值得謹慎。
+4. **追問真相歸誰所有**：三個系統都有 customer_status，一個說 ACTIVE、一個 SUSPENDED、一個 PENDING——問題不只是不同步，而是誰有權威。資料重複不自動等於設計失敗（cache、search index、read model 本來就有意重複）；危險在多個系統都表現得像 authoritative。重複資料可管理，重複權威（duplicated authority）遠更難推理。
+5. **在成功路徑變有趣前先想失敗**：訂單已存、顧客已扣款，inventory service timeout——每一步都如設計運作、沒有普通 coding mistake，商業狀態仍可能錯誤，因為 workflow 只部分成功。一連串個別成功的操作仍可留下整體無效狀態。資深者問：partial success 出現在哪、哪些操作可逆、哪些不可逆、無法回復原狀時系統該做什麼。Happy path 證明功能能運作，failure path 證明現實偏離理想序列時系統仍值得信任。
+6. **懷疑未證明價值的複雜度**：只有一家 payment provider 卻引入 PaymentFactory、Strategy、Adapter、Coordinator、Registry、Interface 六層——組織漂亮、測試完整，但「哪個目前需求需要這些層？」這不是 anti-abstraction，而是 anti-speculation：每個抽象都含一套「系統未來如何變化」的理論，理論沒命中，變更反而要穿過為不存在問題設計的結構。Organized complexity 仍是 complexity；決策可逆、波動性不明、尚無真實第二使用案例時，刻意保持簡單需要判斷力。
+7. **思考上線後誰承擔後果**：merge 時優雅、測試完整，仍不回答六個月後誰理解其資料、回應 incidents、批准 breaking changes、執行 migrations、決定 rollback。軟體多數時間被維護與營運，遠長於被寫出的時間；原作者轉隊後誰能理解、需求改變時誰擁有決策、service 是否有足夠 operational clarity 超越初版存活。能寫出程式的人，不自動等於準備好承擔後果的人。
+
+### 結尾的七問清單
+批准重要設計前問：它做了什麼假設？假設擴散多遠？決策多難逆轉？權威狀態在哪？操作只部分成功時怎樣？複雜度是否解決今天的真實問題？上線後誰 ownership？這些問題本身不使人變資深，優秀工程師可有不同答案；但持續這樣提問，能在局部合理的實作變成 production debt 前讓隱藏成本浮現。資深的一部分，是辨認現今正確性裡藏著的未來成本。
+
+### 面試或實務角度
+- 這篇是「reviewer 視角」的筆記 07：筆記 07 給決策流程（寫具體→要數字→列限制→可逆性與影響範圍），本篇給 PR 裡先看什麼（假設、blast radius、權威、部分成功）。第 2、3 點與筆記 07 的兩問幾乎重合，可互相引用。
+- 第 5 點是筆記 02 情境一的開場白（付款成功、庫存 timeout）；第 4 點是權威帳本的一般化。面試被問「你怎麼 review 設計」時，七問清單就是完整答法。
+- 第 6 點 anti-speculation 接筆記 03 Stage 2：抽象的觸發條件是「真實第二使用案例」或筆記 07 範例二的「同一檢查在不止一個 service 重複」；沒有觸發條件的六層抽象只是展示知識。
+- 七問清單可直接當 AI 生成 PR 的審查清單（接筆記 10）：審設計與測試、注意力集中高風險處——假設與權威正是 AI 生成程式碼最常默默跟隨附近模式的地方。
+- 地雷：把七個訊號當評判同事的測驗（作者明言不是）；只問問題不給取捨（優秀工程師可對答案有不同意見，重點是讓隱藏成本浮現）；為每個假設都建抽象（先命名假設，抽象等觸發條件）。
+
+### 面試答題句型
+「我判斷設計時先看後果，不先看抽象。我會問七個問題：這個設計做了什麼假設——比如把 subscription plan 等同 permission，這個等價關係六個月後還成立嗎？變更的 blast radius 多大，邊界能不能把 15 處的擴散收斂到 3 處？決策多難逆轉——public API 合約與 partition key 值得慢，logging library 不值得。權威狀態歸誰所有，重複資料可以、重複權威不行。操作只部分成功時怎樣——訂單存了、扣款了、庫存 timeout，哪些可逆、哪些要對帳。複雜度是否解決今天的真實問題，還是為不存在的第二家 provider 預建六層。最後，上線六個月後誰承擔後果、誰能 rollback。這些問題不保證答案唯一，但能在局部正確的實作變成 production debt 之前，把隱藏成本攤開來談。」

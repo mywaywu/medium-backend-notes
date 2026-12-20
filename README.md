@@ -16,6 +16,7 @@
   - 筆記 09：Spring Boot 擴展到兩百萬 RPS（快取漏斗、熱點列、故障連鎖反應）
   - 筆記 10：AI 寫程式時 Staff 做什麼（判斷、邊界、驗證與 production 所有權）
   - 筆記 11：K8s 擴容壓垮 PostgreSQL（連線預算、鎖佇列、readiness 假信心）
+  - 筆記 12：資深的七個訊號（假設、blast radius、權威與部分成功）
   - 跨文章串連含連線預算工作紙（部署層級連線預算、Little's Law、診斷順序）
 - `notes/scaling-staff-interview-script.md`：擴展題 Staff 面試口述稿（筆記 07–11 串連，5 分鐘版＋追問地雷表）
 - [付款 API Staff 面試 — 5 分鐘口述稿](notes/payment-api-staff-interview-script.md) — 把四篇筆記串成的答題鏈：90 秒版、5 分鐘版、追問地雷表與 rehearsal 流程
