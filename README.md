@@ -13,6 +13,7 @@
   - 筆記 06：7 種 SQL 查詢模式（問題的形狀、NULL 與 NOT IN 地雷）
   - 筆記 07：Senior 架構決策方法（先定義問題、可逆性與影響範圍）
   - 筆記 08：Spring Boot 擴展到百萬 RPS（流量估算、連線預算、瓶頸定位）
+  - 筆記 09：Spring Boot 擴展到兩百萬 RPS（快取漏斗、熱點列、故障連鎖反應）
   - 跨文章串連含連線預算工作紙（部署層級連線預算、Little's Law、診斷順序）
 - [付款 API Staff 面試 — 5 分鐘口述稿](notes/payment-api-staff-interview-script.md) — 把四篇筆記串成的答題鏈：90 秒版、5 分鐘版、追問地雷表與 rehearsal 流程
 
