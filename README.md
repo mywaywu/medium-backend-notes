@@ -5,7 +5,7 @@
 ## 內容
 
 - [Medium 深入彙整筆記庫索引](notes/medium-notes-library.md) — 總索引，連結下列各檔案
-  - `notes/notes/`：深入彙整筆記，每篇一個檔案（01 分頁方法選擇、02 Staff 系統設計面試、03 六角形架構三階段、04 Spring @Transactional 靜默失效、05 K8s 滲透測試三個洞、06 7 種 SQL 查詢模式、07 Senior 架構決策方法、08 Spring Boot 擴展到百萬 RPS、09 Spring Boot 擴展到兩百萬 RPS、10 AI 寫程式時 Staff 做什麼、11 K8s 擴容壓垮 PostgreSQL、12 資深的七個訊號）
+  - `notes/notes/`：深入彙整筆記，每篇一個檔案（01 分頁方法選擇、02 Staff 系統設計面試、03 六角形架構三階段、04 Spring @Transactional 靜默失效、05 K8s 滲透測試三個洞、06 7 種 SQL 查詢模式、07 Senior 架構決策方法、08 Spring Boot 擴展到百萬 RPS、09 Spring Boot 擴展到兩百萬 RPS、10 AI 寫程式時 Staff 做什麼、11 K8s 擴容壓垮 PostgreSQL、12 資深的七個訊號、13 Senior 看 Clean Code 的第二層）
   - `notes/daily/`：每日彙整索引，每日一個檔案（以日期命名，標示免費／會員限定與深入彙整完成狀態）
   - `notes/connections/`：跨文章串連與整理成品（付款主線、擴展主線、連線預算工作紙、Senior 七問 PR 審查清單等）
 - `notes/interview/`：面試口述稿（付款 API Staff 面試口述稿、擴展題 Staff 面試口述稿，各含 90 秒版、5 分鐘版、追問地雷表與 rehearsal 流程）
