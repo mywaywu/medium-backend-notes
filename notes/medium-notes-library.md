@@ -17,6 +17,7 @@
 - [筆記 11：K8s 擴容壓垮 PostgreSQL（2026-12-20 深入彙整）](notes/11-K8s 擴容壓垮 PostgreSQL.md)
 - [筆記 12：資深的七個訊號（2026-12-20 深入彙整，使用者提供）](notes/12-資深的七個訊號.md)
 - [筆記 13：Senior 看 Clean Code 的第二層（2026-12-21 深入彙整）](notes/13-Senior 看 Clean Code 的第二層.md)
+- [筆記 14：Senior 怎麼設計 API（2026-12-21 深入彙整）](notes/14-Senior 怎麼設計 API.md)
 
 ## 每日彙整（依日期）
 
@@ -42,6 +43,7 @@
 - [跨文章串連：今天三篇後端文其實是同一道面試題](connections/付款主線串連.md)
 - [連線預算工作紙（2026-12-20 存入）](connections/連線預算工作紙-2026-12-20-存入.md)
 - [2026-12-21 補充：Clean Code 第二層（筆記 13）](connections/2026-12-21-補充-Clean-Code-第二層-筆記-13.md)
+- [2026-12-21 補充：API 設計（筆記 14）](connections/2026-12-21-補充-API-設計-筆記-14.md)
 
 ## 口述稿
 
