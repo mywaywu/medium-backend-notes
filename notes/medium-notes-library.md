@@ -49,3 +49,4 @@
 
 - [付款 API Staff 面試口述稿（筆記 01–04）](interview/payment-api-staff-interview-script.md)
 - [擴展題 Staff 面試口述稿（筆記 07–11）](interview/scaling-staff-interview-script.md)
+- [API 設計 Staff 面試口述稿（筆記 12–14）](interview/api-design-staff-interview-script.md)
