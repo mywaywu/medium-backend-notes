@@ -1,6 +1,6 @@
-# API 設計 Staff 面試 — 5 分鐘口述稿（筆記 12–14）
+# API 設計 Staff 面試 — 5 分鐘口述稿（筆記 12–14＋19）
 
-> 今天早上你完成了筆記 13（Clean Code 第二層）與 14（Senior 怎麼設計 API），加上昨晚的筆記 12（資深的七個訊號），三篇正好成一組：12 給判斷框架、13 給「邊界與失敗也是品質」的底層道理、14 給 API 層的機制清單。這份把三篇排成面試現場講得出來的順序，跟付款 API 口述稿（筆記 01–04）、擴展題口述稿（筆記 07–11）是三姊妹篇。不是新彙整，是把你已有的結論串成第三條答題鏈。
+> 今天早上你完成了筆記 13（Clean Code 第二層）與 14（Senior 怎麼設計 API），加上昨晚的筆記 12（資深的七個訊號），三篇正好成一組：12 給判斷框架、13 給「邊界與失敗也是品質」的底層道理、14 給 API 層的機制清單。這份把三篇排成面試現場講得出來的順序，跟付款 API 口述稿（筆記 01–04）、擴展題口述稿（筆記 07–11）是三姊妹篇。不是新彙整，是把你已有的結論串成第三條答題鏈。安全段已於 2026-12-22 由筆記 19（OWASP 八個錯誤）擴充為「預設值站在哪邊」版本。
 
 ## 一句話主線（開場先講這句）
 
@@ -10,7 +10,7 @@
 
 ## 90 秒精簡版
 
-「我設計 API 先定契約再寫程式：OpenAPI 描述 HTTP 介面，spec 事後匯出必然造成 client drift，URL 也不鏡射 DB table，否則內部重構就變 breaking change。協定依邊界選：公開 API 用 REST 借 HTTP caching，內部服務用 ConnectRPC 拿型別安全，GraphQL 只在多端資料形狀差異夠大時才付治理成本；慢工作回 202 加 signed webhooks，不塞同步 HTTP。失敗契約我當一級架構：錯誤用 RFC 9457 problem+json，client 以 type URI 分支、且不洩漏 existence oracle；寫入強制冪等鍵，server 以 tenant、route、key 複合查詢並回放原始回應，用 problem type 區分冪等衝突與驗證錯誤，避開 409/422 混淆；限流用標準 RateLimit headers 讓 client 程式化退避。分頁預設 cursor 加穩定排序鍵，offset 只留給真的需要跳頁的場景。演進只做 additive，breaking change 才發 Deprecation 與 Sunset headers。安全上每個查詢都以 tenant 與 owner 限縮防 BOLA，DTO 用 allowlist 防 mass assignment。消費者越來越多是 agent，所以同一份契約透過 stateless MCP 暴露 intent-aligned tools，不建第二個後端。」
+「我設計 API 先定契約再寫程式：OpenAPI 描述 HTTP 介面，spec 事後匯出必然造成 client drift，URL 也不鏡射 DB table，否則內部重構就變 breaking change。協定依邊界選：公開 API 用 REST 借 HTTP caching，內部服務用 ConnectRPC 拿型別安全，GraphQL 只在多端資料形狀差異夠大時才付治理成本；慢工作回 202 加 signed webhooks，不塞同步 HTTP。失敗契約我當一級架構：錯誤用 RFC 9457 problem+json，client 以 type URI 分支、且不洩漏 existence oracle；寫入強制冪等鍵，server 以 tenant、route、key 複合查詢並回放原始回應，用 problem type 區分冪等衝突與驗證錯誤，避開 409/422 混淆；限流用標準 RateLimit headers 讓 client 程式化退避。分頁預設 cursor 加穩定排序鍵，offset 只留給真的需要跳頁的場景。演進只做 additive，breaking change 才發 Deprecation 與 Sunset headers。安全上我先看預設值站在哪邊：授權預設 deny、查詢以 tenant 與 owner 限縮防 BOLA，DTO 用 allowlist 管進來的形狀，認證驗證全開、登入限流，失敗時 fail closed——漏寫一行的後果是被擋下，不是被攻破。消費者越來越多是 agent，所以同一份契約透過 stateless MCP 暴露 intent-aligned tools，不建第二個後端。」
 
 ## 5 分鐘完整版
 
@@ -38,11 +38,15 @@
 - 演進只做 additive：新增 optional fields、不移除或改名既有 keys、不把 optional 改 required（Tolerant Reader）。不可避免的 breaking change 發 RFC 9745 Deprecation＋RFC 8594 Sunset headers，window 從第一天公開——把「難逆轉」做成 client 與 agent 可自動偵測的流程。
 - 狀態表示接筆記 13 第 4 點：訂單狀態用生命週期 enum（PENDING、PROCESSING、PAID、FAILED、REFUNDED）而非四個布林值，讓非法組合難以表達；API 回傳的狀態同理，invariant 要能被 client 推理。
 
-### 5. 安全：BOLA 與最小權限身分（筆記 14）
-- Gateway 驗證不了 object ownership：每個查詢同時以 tenant_id 與 owner_id 限縮、non-sequential UUIDs、自動化 tests 驗證 A 存取不了 B 的資源。BOLA 年年居 OWASP API Top 10 首位，WAF 抓不到合法 request 裡換掉的 invoice_id。
-- DTO allowlist：永不直接序列化 ORM/DB models，writable fields 明確列舉，防 mass assignment 寫入 is_admin——邊界同時是安全邊界。
-- OAuth 2.1 baseline 現在就做：強制 PKCE、refresh token rotation、拒絕 implicit 與 password flows。
-- W3C Trace Context 從第一天傳播：重試與跨服務呼叫要能端到端追蹤，否則失敗契約無從驗證。
+### 5. 安全：預設值站在哪邊（筆記 14 + 19，基礎設施層接筆記 05）
+- 一條原則先講：漏寫一行程式的後果，應該是被擋下，不是被攻破。八個常見 OWASP 錯誤裡多數是預設值站在方便那邊——預設放行、CORS 全開、失敗時 catch 後通過。Senior 問的不是「這個功能怎麼開」，是「漏寫這行時系統預設發生什麼」。
+- **落點一，授權預設 deny**：全域 fallback policy 要求已認證，漏加授權屬性的 endpoint 被擋下而非被暴露；每個查詢同時以 tenant_id 與 owner_id 限縮、查不到回 NotFound 不洩漏存在性、non-sequential UUIDs、自動化 tests 驗證 A 存取不了 B。Gateway 驗證不了 object ownership，WAF 抓不到合法 request 裡換掉的 invoice_id——BOLA 年年居 OWASP API Top 10 首位。
+- **落點二，進來的形狀用 allowlist 管**：DTO 只列舉 writable fields、接受小型 request 型別並強制商業上限，永不直接綁定或序列化 ORM/DB models，防 mass assignment 寫入 is_admin。安全設計就是決定請求被允許說什麼——邊界同時是安全邊界。
+- **落點三，認證與設定不留方便的後門**：JWT 驗證全開（issuer、audience、lifetime、signing key，時鐘偏差收緊），不為了「讓它能跑」關掉 audience 驗證；登入 endpoint 限流。CORS 限定實際來源與方法，Swagger 與例外頁只在開發環境，HSTS 開啟，密鑰不進版控、密碼用框架的 hasher 不自製。開發期的方便設定沒有到期日，就變成正式環境的入口（同筆記 05 的捷徑債務）。
+- **落點四，失敗時 fail closed**：權限檢查出錯就記錄並拒絕，不 catch 之後放行；錯誤回應走一致格式（接第 3 段 RFC 9457）、不洩漏 stack trace 與 existence oracle。東西壞掉時，安全預設是「不」。
+- 相依套件當風險盤點：漏洞掃描含傳遞相依、lock file 進版控、CI 鎖定還原、防 typosquatting——你沒寫的程式碼也需要 owner 與期限（筆記 05 的例外登記推到相依層）。
+- OAuth 2.1 baseline 現在就做：強制 PKCE、refresh token rotation、拒絕 implicit 與 password flows。W3C Trace Context 從第一天傳播，否則失敗契約無從驗證。
+- 誠實講缺口：這套覆蓋授權、設定、供應鏈、密碼學、注入、設計、認證、例外處理；完整性失效與日誌告警（OWASP A08、A09）是另外兩塊，日誌告警接筆記 05 的偵測層，不假裝一張清單全包。
 
 ### 6. 收尾：機器消費者與第二層品質（筆記 14 + 13 + 10）
 - 下一個消費者是 agent：會積極重試、依結構化回應推理。所以錯誤格式、限流 headers、冪等鍵不是禮貌，是機器行為的控制面。
@@ -60,6 +64,8 @@
 | QUERY 這麼新，敢用嗎？ | 「標準出來了就用」 | 「語意正確，但生態未熟：推行期雙路由保留 POST fallback、cache key 含 body、監控 preflight failures。先驗證 code generator 與 WAF 支援再切。」 |
 | 為 agent 建一組專用 API？ | 「建，agent 需求不同」 | 「不建第二個後端：同一份 OpenAPI 透過 stateless MCP 暴露 intent-aligned tools，相同 auth 與限流，agent 用自己的身分與權限交集。另建後端維護翻倍、多一個 attack surface。」 |
 | Gateway 有做驗證，BOLA 還要管？ | 「gateway 擋就好」 | 「gateway 驗證不了物件所有權。WAF 抓不到合法 request 換 invoice_id；每個查詢以 tenant 與 owner 限縮、DTO allowlist、A/B 存取測試缺一不可。」 |
+| 權限檢查的下游服務掛了，先放行還是先擋？ | 「先放行，別影響使用者體驗」 | 「fail closed：記錄並拒絕。放行等於把可用性問題變成授權漏洞，而且沒人會回頭關掉它——這正是捷徑債務。真要降級，也要明說降到哪一層、誰核准、何時到期。」 |
+| CORS 全開有什麼關係？反正有 token。 | 「有 token 就安全，CORS 只是瀏覽器擋」 | 「CORS 全開加憑證模式時，任何網站都能帶著使用者的憑證讀回應；就算只用 bearer token，全開也把攻擊面和誤設定一起放大。限定實際來源與方法是幾行設定，代價接近零，不做是預設值站錯邊。」 |
 
 ## 10 分鐘 rehearsal 流程
 
@@ -78,6 +84,6 @@
 
 ## 對應筆記與誠實提醒
 
-- 筆記 12 資深的七個訊號、13 Clean Code 第二層、14 Senior 怎麼設計 API，皆在 Medium 筆記庫；串連引用筆記 01（分頁）、02（冪等與對帳）、03（邊界）、07（可逆性）、10（AI 時代的 Staff）。
+- 筆記 12 資深的七個訊號、13 Clean Code 第二層、14 Senior 怎麼設計 API、19 ASP.NET API 的 8 個 OWASP 錯誤，皆在 Medium 筆記庫；串連引用筆記 01（分頁）、02（冪等與對帳）、03（邊界）、05（基礎設施捷徑債務）、07（可逆性）、10（AI 時代的 Staff）。
 - 筆記 14 文中多處引用 2026 年的規格狀態（RFC 10008、MCP 2026-07-28 改版、Idempotency-Key draft-09）：引用時留意時效性，面試講「依邊界選、用標準 headers、推行期保留 fallback」比背規格編號穩。
-- 還缺的一塊：今天 digest 第 7 篇〈系統設計面試準備實錄〉（免費全文）談的是準備方法本身——少數來源讀完、架構圖逐框註解「拿掉會壞什麼」、先講 user journey 再畫 boxes。存入後可補進三稿的 rehearsal 方法段；快取草稿存為筆記 15 後，擴展稿第 3 段的 pattern 層也會完整。
+- Security 群集三層齊備（05／14／19）；三份口述稿機制上無已知缺口，剩下的是練習節奏由你決定。
