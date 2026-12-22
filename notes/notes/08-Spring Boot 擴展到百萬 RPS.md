@@ -3,7 +3,7 @@
 原文：How to Scale Spring Boot to 1 Million Requests Per Second（Gaddam Nisha，18 分鐘）
 付費狀態：會員限定，作者提供免費連結；已用免費連結讀完整篇（含 3 張內文圖表）。
 連結：https://medium.com/@gaddamnisha52/how-to-scale-spring-boot-to-1-million-requests-per-second-c8daab37f47e
-（作者曾公開分享閱讀連結，連結未收錄於公開版）
+免費連結：（作者曾公開分享閱讀連結，連結未收錄於公開版）
 
 ### 一句話結論
 Spring Boot 本身通常不是先撐不住的那一層——先耗盡的是 DB 連線、執行緒、記憶體與下游容量。擴展是架構決策的累積：先算流量與連線預算、減少不必要的 DB 與網路工作、水平擴展、保護系統不被慢依賴拖垮，最後用監控與負載測試證明容量；「能跑多少 RPS」沒有通用答案，必須量測自己的應用。

@@ -3,7 +3,7 @@
 原文：How to Scale Spring Boot to 2 Million Requests Per Second（Gaddam.Naveen，31 分鐘）
 付費狀態：會員限定，作者提供免費連結；已用免費連結讀完整篇（17 節＋結尾；部分計算在圖片表格中，關鍵數字皆有正文對應）。
 連結：https://medium.com/@gaddamnaveen192/how-to-scale-spring-boot-to-2-million-requests-per-second-52ac23409859
-（作者曾公開分享閱讀連結，連結未收錄於公開版）
+免費連結：（作者曾公開分享閱讀連結，連結未收錄於公開版）
 
 ### 一句話結論
 吞吐量不取決於實例數量，而取決於每個請求在整條鏈路上製造了多少工作。擴展的關鍵是避免不必要的工作——先反問「這 200 萬個請求到底在做什麼」，用快取漏斗與延遲數學把工作量算小，再談實例數；一切正常時扛住 2M RPS 只是 benchmark，元件故障時仍能扛住才是 engineering achievement。

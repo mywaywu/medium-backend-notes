@@ -3,7 +3,7 @@
 原文：What Senior Engineers Understand About "Clean Code" That Takes Years to Learn（CodeTune，10 分鐘，Skill Stuff，2026-10-07）
 付費狀態：會員限定，作者提供免費連結，已以免費連結讀完整篇（含三張實質圖示）。
 連結：https://medium.com/@codetune/what-senior-engineers-understand-about-clean-code-that-takes-years-to-learn-3b5f2565456b
-（作者曾公開分享閱讀連結，連結未收錄於公開版）
+免費連結：（作者曾公開分享閱讀連結，連結未收錄於公開版）
 來源：2026-12-21 每日 digest 入選第 4 篇；與筆記 12 同作者，是同一套「看見後果」思維用在程式碼品質上的續篇。
 
 ### 一句話結論

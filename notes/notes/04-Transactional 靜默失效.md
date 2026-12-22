@@ -3,7 +3,7 @@
 原文：Spring Boot @Transactional Mistakes: 8 Ways Your Transactions Silently Fail in Production（Gopi C K，14 分鐘，Javarevisited）
 付費狀態：會員限定，作者提供免費連結；已用免費連結讀完整篇。
 連結：https://medium.com/@gopi_ck/spring-boot-transactional-mistakes-8-ways-your-transactions-silently-fail-in-production-e43623e5af35
-（作者曾公開分享閱讀連結，連結未收錄於公開版）
+免費連結：（作者曾公開分享閱讀連結，連結未收錄於公開版）
 
 ### 一句話結論
 @Transactional 保護的是一個交易邊界，不是一整個業務流程。Spring 預設只管理「經 proxy 攔截、綁在當前執行緒、由單一 transaction manager 管理的本機資料庫交易」；超出這條邊界的東西——外部 API、非同步工作、checked exception、併發競態——它都不保證，而且失敗時通常靜默地表現為資料不一致，而不是錯誤訊息。

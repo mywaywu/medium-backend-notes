@@ -3,7 +3,7 @@
 原文：How I Design APIs as a Senior Developer for Better Results（Saif Ur Rehman，13 分鐘，JavaScript in Plain English）
 付費狀態：會員限定，作者提供免費連結，已以免費連結讀完整篇。
 連結：https://medium.com/@saif.rehman00002/how-i-design-apis-as-a-senior-developer-for-better-results-609e0c44c2bc
-（作者曾公開分享閱讀連結，連結未收錄於公開版）
+免費連結：（作者曾公開分享閱讀連結，連結未收錄於公開版）
 來源：2026-12-21 每日 digest 入選第 1 篇。
 
 ### 一句話結論

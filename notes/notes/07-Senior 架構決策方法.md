@@ -3,7 +3,7 @@
 原文：How I Make Better Architectural Decisions as a Senior Developer?（Saquib Aftab，6 分鐘，Javarevisited）
 付費狀態：會員限定，作者提供免費連結；已用免費連結讀完整篇。
 連結：https://medium.com/@saquibdev/how-i-make-better-architectural-decisions-as-a-senior-developer-88082a08d79c
-（作者曾公開分享閱讀連結，連結未收錄於公開版）
+免費連結：（作者曾公開分享閱讀連結，連結未收錄於公開版）
 
 ### 一句話結論
 Junior 先問「用哪個工具」，Senior 先問「要解決哪個問題」。多數架構爭論表面談技術，實際源自問題陳述模糊；先把問題寫具體、要到數字、列出限制，再用可逆性與影響範圍決定這個決策值得花多少力氣。

@@ -3,7 +3,7 @@
 原文：What a Staff Engineer Does When AI Writes Most of the Code（Arvind Kumar，5 分鐘，Javarevisited）
 付費狀態：會員限定，作者提供免費連結；已用免費連結讀完整篇。
 連結：https://medium.com/@codefarm0/what-a-staff-engineer-does-when-ai-writes-most-of-the-code-90c02eaad475
-（作者曾公開分享閱讀連結，連結未收錄於公開版）
+免費連結：（作者曾公開分享閱讀連結，連結未收錄於公開版）
 
 ### 一句話結論
 打字從來不是 Staff 工作的核心。AI 讓寫程式碼變便宜，沒有消除判斷的需要，反而使判斷成為剩下最重要的事——決定做什麼、如何劃分系統、如何確認系統正確、如何讓他人也能做好。Staff 的角色不縮小，而是更集中於原本就真正重要的工作。
