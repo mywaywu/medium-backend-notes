@@ -26,6 +26,7 @@
 - [筆記 20：軟體工廠端到端交付後工程師做什麼（2026-12-24 深入彙整）](notes/20-軟體工廠端到端交付後工程師做什麼.md)
 - [筆記 21：Markdown 加 Git 加 Agent 第二大腦（2026-12-24 深入彙整）](notes/21-Markdown加Git加Agent第二大腦.md)
 - [筆記 22：超越 async/await 的 .NET 高效能模式（2026-12-24 深入彙整）](notes/22-超越-async-await-的-NET-高效能模式.md)
+- [筆記 23：Senior 寫 SQL 的不同方式（2026-12-24 深入彙整）](notes/23-Senior-寫-SQL-的不同方式.md)
 
 ## 每日彙整（依日期）
 
