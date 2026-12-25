@@ -30,6 +30,7 @@
 - [筆記 24：Databricks Lakebase 新資料庫（2026-12-24 深入彙整）](notes/24-Databricks-Lakebase-新資料庫.md)
 - [筆記 25：用 Ontology 讓 agent 更聰明（2026-12-25 深入彙整）](notes/25-用-Ontology-讓-agent-更聰明.md)
 - [筆記 26：Google OKF 知識基礎設施（2026-12-25 深入彙整）](notes/26-Google-OKF-知識基礎設施.md)
+- [筆記 27：改變資料工程的 9 種技術（2026-12-25 深入彙整）](notes/27-改變資料工程的-9-種技術.md)
 
 ## 每日彙整（依日期）
 
