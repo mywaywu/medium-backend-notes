@@ -29,6 +29,7 @@
 - [筆記 23：Senior 寫 SQL 的不同方式（2026-12-24 深入彙整）](notes/23-Senior-寫-SQL-的不同方式.md)
 - [筆記 24：Databricks Lakebase 新資料庫（2026-12-24 深入彙整）](notes/24-Databricks-Lakebase-新資料庫.md)
 - [筆記 25：用 Ontology 讓 agent 更聰明（2026-12-25 深入彙整）](notes/25-用-Ontology-讓-agent-更聰明.md)
+- [筆記 26：Google OKF 知識基礎設施（2026-12-25 深入彙整）](notes/26-Google-OKF-知識基礎設施.md)
 
 ## 每日彙整（依日期）
 
