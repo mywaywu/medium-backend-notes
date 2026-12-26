@@ -33,6 +33,7 @@
 - [筆記 27：改變資料工程的 9 種技術（2026-12-25 深入彙整）](notes/27-改變資料工程的-9-種技術.md)
 - [筆記 28：別再預設 Medallion 架構（2026-12-26 深入彙整）](notes/28-別再預設-Medallion-架構.md)
 - [筆記 29：不該自己建的 Ontology 清單（2026-12-26 深入彙整）](notes/29-不該自己建的-Ontology-清單.md)
+- [筆記 30：一億列比 PostgreSQL、DuckDB、ClickHouse（2026-12-26 深入彙整）](notes/30-一億列比-PostgreSQL-DuckDB-ClickHouse.md)
 
 ## 每日彙整（依日期）
 
