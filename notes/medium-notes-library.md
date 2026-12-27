@@ -35,6 +35,7 @@
 - [筆記 29：不該自己建的 Ontology 清單（2026-12-26 深入彙整）](notes/29-不該自己建的-Ontology-清單.md)
 - [筆記 30：一億列比 PostgreSQL、DuckDB、ClickHouse（2026-12-26 深入彙整）](notes/30-一億列比-PostgreSQL-DuckDB-ClickHouse.md)
 - [筆記 31：10 種資料架構全景（2026-12-27 深入彙整）](notes/31-10-種資料架構全景.md)
+- [筆記 32：8 種資料架構覆蓋面試（2026-12-27 深入彙整）](notes/32-8-種資料架構覆蓋面試.md)
 
 ## 每日彙整（依日期）
 
