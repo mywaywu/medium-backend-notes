@@ -34,9 +34,11 @@
 - [筆記 28：別再預設 Medallion 架構（2026-12-26 深入彙整）](notes/28-別再預設-Medallion-架構.md)
 - [筆記 29：不該自己建的 Ontology 清單（2026-12-26 深入彙整）](notes/29-不該自己建的-Ontology-清單.md)
 - [筆記 30：一億列比 PostgreSQL、DuckDB、ClickHouse（2026-12-26 深入彙整）](notes/30-一億列比-PostgreSQL-DuckDB-ClickHouse.md)
+- [筆記 31：10 種資料架構全景（2026-12-27 深入彙整）](notes/31-10-種資料架構全景.md)
 
 ## 每日彙整（依日期）
 
+- [2026-12-27](daily/2026-12-27.md)
 - [2026-12-26](daily/2026-12-26.md)
 - [2026-12-25](daily/2026-12-25.md)
 - [2026-12-24](daily/2026-12-24.md)
